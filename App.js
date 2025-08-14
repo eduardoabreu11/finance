@@ -1,20 +1,24 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { useFonts,Poppins_400Regular, Poppins_700Bold } from '@expo-google-fonts/poppins';
+import { ActivityIndicator,} from 'react-native';
+import Routes from "./src/routes/routes.js";
+import { NavigationContainer } from '@react-navigation/native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+
+
+
 
 export default function App() {
-  return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+  const [fontsLoaded] = useFonts({ Poppins_400Regular, Poppins_700Bold });
+
+  return fontsLoaded ? (
+    <NavigationContainer>
+      <SafeAreaView style={{ flex: 1 }}>
+        <Routes />
+      </SafeAreaView>
+    </NavigationContainer>
+  ) : (
+    <ActivityIndicator />
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
