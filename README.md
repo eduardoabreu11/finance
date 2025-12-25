@@ -38,17 +38,7 @@ O app se conecta a uma API própria via Axios e utiliza AsyncStorage para armaze
 
 ---
 
-## 🛠️ Instalação e Execução
 
-### Instalar dependências
-npm install
-
-### Iniciar o aplicativo
-npx expo start  
-
-Abra no celular usando o aplicativo **Expo Go**.
-
----
 
 ## 📁 Estrutura do Projeto
 ```
