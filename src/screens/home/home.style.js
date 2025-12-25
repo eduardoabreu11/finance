@@ -129,7 +129,8 @@ btnMenu:{
 iconMenu:{
    width:35,
    height:25
-}
-
+},
+refreshBg:COLORS.secondary,
+refresh:COLORS.primary1
 
 };

@@ -105,13 +105,13 @@ export const categorias= [
     {
         "id_categoria":2,
         "id_usuario":3,
-        "categoria":"drogas",
+        "categoria":"Remedios",
         "icone":"https://picsum.photos/50/50",
     },
     {
         "id_categoria":1,
         "id_usuario":1,
-        "categoria":"dr",
+        "categoria":"drrrrrr",
         "icone":"https://picsum.photos/50/50",
     },
     {
@@ -121,4 +121,40 @@ export const categorias= [
         "icone":"https://picsum.photos/50/50",
     },
  
+]
+
+
+export const icones = [
+    {
+        "id_icone":1,
+        "icone": "https://cdn-icons-png.flaticon.com/512/3670/3670051.png"
+    },
+    {
+        "id_icone":2,
+        "icone": "http://192.168.0.186:3001/heart.png"
+    },
+    {
+        "id_icone":33,
+        "icone": "http://192.168.0.186:3001/heart.png"
+    },
+    {
+        "id_icone":34,
+        "icone": "http://192.168.0.186:3001/heart.png"
+    },
+    {
+        "id_icone":41,
+        "icone": "https://cdn-icons-png.flaticon.com/512/3670/3670051.png"
+    },
+    {
+        "id_icone":42,
+        "icone": "https://cdn-icons-png.flaticon.com/512/3670/3670051.png"
+    },
+    {
+        "id_icone":43,
+        "icone": "https://cdn-icons-png.flaticon.com/512/3670/3670051.png"
+    },
+    {
+        "id_icone":44,
+        "icone": "https://cdn-icons-png.flaticon.com/512/3670/3670051.png"
+    },
 ]

@@ -1,15 +1,50 @@
 import { styles } from "./categoria.style.js";
-import { View, Alert, FlatList, Image, Text, TouchableOpacity } from "react-native";
-import { categorias } from "../../constants/data.js";
-import icons from "../../constants/icons.js"
+import { View, Alert, FlatList, Image, Text, TouchableOpacity,  } from "react-native";
+import api from "../../constants/api.js";
+import icons from "../../constants/icons.js";
+import { useEffect, useState, useCallback } from "react";
+import cat from "../../services/categoria.js"
+import { useFocusEffect } from "@react-navigation/native";
 
 
 function Categorias(props){
 
+    const [showMenu, setShowMenu] = useState(false);
+    const [categorias, setCategorias] = useState([])
+
 
     function click(id){
-        Alert.alert("Clicou no id: " + id);
+        
+        props.navigation.navigate("categoria-cad",{
+            id_categoria:id
+        });
     }
+
+      function ClickCategoria(){
+        setShowMenu(false)
+        props.navigation.navigate("categoria-cad",{
+            id_categoria:0
+        });
+    }
+
+    async function ListarCategoria() {
+
+       setCategorias(await cat.Listar())
+    
+
+
+
+    }
+
+
+    useEffect(()=>{
+        ListarCategoria()
+    },[categorias]);
+
+
+     useFocusEffect(useCallback(()=>{
+                ListarCategoria()
+        },[]));
 
 
     return <View style={styles.container}>
@@ -27,12 +62,16 @@ function Categorias(props){
                   }} />
 
         <View style={styles.containerFooter} >
-            <TouchableOpacity  >
-                <Image style={styles.btnAdd} source={icons.add2}  />
+            <TouchableOpacity onPress={ClickCategoria} >
+                
+                <View>
+                  <Image style={styles.btnAdd} source={icons.add2}  />
+                </View>
+                
 
             </TouchableOpacity>
 
-            <Text style={styles.txtFooter}>8 categorias</Text>
+            <Text style={styles.txtFooter}>{categorias.length} categorias</Text>
         </View>
 
 

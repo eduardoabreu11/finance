@@ -1,24 +1,79 @@
 import { styles } from "./perfil.style.js";
-import { View,Text,TouchableOpacity,Image} from "react-native";
+import { View,Text,TouchableOpacity,Image, Alert} from "react-native";
 import TextBox from "../../components/textbox/textbox.jsx"
 import { useEffect, useState } from "react";
 import { useNavigation } from "@react-navigation/native";
 import icons from "../../constants/icons.js";
+import api from "../../constants/api.js"
 
 
-function Perfil(){
+function Perfil(props){
 
     const [email, setEmail] = useState("");
     const [nome, setNome] = useState("");
     const nav = useNavigation();
 
 
-    function ChangeText(){
-        console.log("ae")
+   
+async  function ClickSalvar(){
+        const dados ={
+            nome: nome,
+            email: email,
+            
+        };
+
+        console.log("Dados que serão enviados:", dados);
+
+       try{
+
+        console.log("Dados que serão enviados:", dados);
+        const   response = await api.put("/usuarios", dados);
+      
+            
+
+        if(response.data){
+            props.navigation.goBack()
+        }
     }
-    function ClickSalvar(){
-        console.log("ae")
+    catch(error){
+        if(error.response?.data.error)
+            Alert.alert(error.response?.data.error)
+        else
+            Alert.alert("Ocorreu um erro, tente novamente mais tarde")
     }
+
+    }
+
+        async function DadosPerfil() {
+
+         try{
+              
+            const response = await api.get("/usuarios");
+
+          
+            if(response.data){
+                console.log("CHAMOU DadosPerfil");
+                console.log("RETORNO PERFIL", response.data);
+            
+                setNome(response.data.nome)
+                setEmail(response.data.email)
+                
+
+            
+              
+                
+            }
+        }
+        catch(error){
+            
+            if(error.response?.data.error)
+                Alert.alert( error.response?.data.error)
+            else
+                Alert.alert( "Ocorreu um erro, tente novamente mais tarde")
+        }
+
+};
+
 
     useEffect(()=>{
         nav.setOptions({
@@ -29,6 +84,11 @@ function Perfil(){
               
             },
         })
+    },[nome,email]);
+
+    useEffect(()=>{
+        DadosPerfil()
+        console.log("useEffect Perfil rodou");
     },[])
 
     return <View style={styles.container} >
@@ -36,18 +96,18 @@ function Perfil(){
 
 
          <View style={styles.Containerinput}>
-             <Text style={styles.titulo}>Criar nova conta.</Text>
-            <TextBox placeholder="Digite seu nome"
-                     value=""
-                     onChangeText={ChangeText} />
+             <Text style={styles.titulo}>Nome</Text>
+            <TextBox onChangeText={(text)=>setNome(text)} placeholder="Digite seu nome"
+                     value={nome}
+                      />
         </View>
         
         
         <View style={styles.Containerinput}>
-            <Text style={styles.titulo}>Criar nova conta.</Text>
+            <Text style={styles.titulo}>Email</Text>
             <TextBox placeholder="Digite seu email"
-                     value=""
-                     onChangeText={ChangeText} />
+                     value={email}
+                     onChangeText={(text)=>setEmail(text)} />
         </View>
 
         

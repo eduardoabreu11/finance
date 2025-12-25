@@ -2,21 +2,49 @@ import {styles} from "./onboarding.style.js"
 import { View, Image, Text } from "react-native";
 import icons from "../../constants/icons.js";
 import Button from "../../components/button/button.jsx";
+import { useContext, useEffect, useState } from "react";
+import {  LoadUsuario } from "../../constants/storage.js";
+import api from "../../constants/api.js";
+import { AuthContext } from "../../contexts/auth.js";
 
 
-function Onboarding(){
-
+function Onboarding(props){
+const [showMenu, setShowMenu] = useState(false);
+const {setUser} = useContext(AuthContext)
 
     function Login(){
-
+        setShowMenu(false)
+        props.navigation.navigate("Login");
     }
+
+
 
     function CreateAccount(){
-
+        
+        setShowMenu(false)
+        props.navigation.navigate("CreateAccount");
     }
 
+   async function VerificarUsuario(){
+        try{
+            const usuario = await LoadUsuario();
+
+            if (usuario.token){
+                api.defaults.headers.common['Authorization'] = "Bearer " + usuario.token
+                setUser(usuario)
+            }
+        }catch(error){
+            
+        }
+    }
+    
 
 
+
+
+useEffect(()=>{
+    VerificarUsuario()
+}, [])
 
 
 
@@ -27,7 +55,7 @@ function Onboarding(){
 
 
         <Button onPress={Login} color="secondary" text="acessar minha conta"/>
-        <Button onPress={CreateAccount} color="primary" text="acessar minha conta"/>
+        <Button onPress={CreateAccount} color="primary" text="criar conta"/>
 
        
         </View> 

@@ -1,22 +1,34 @@
-import { Image,View,Text, TouchableOpacity, FlatList } from "react-native";
+import { Image,View,Text, TouchableOpacity, FlatList, Alert,RefreshControl } from "react-native";
 import icons from "../../constants/icons.js";
 import {styles} from "./home.style.js";
-import Button from "../../components/button/button.jsx";
-import{lancamentos} from "../../constants/data.js";
 import Lancamento from "../../components/lancamento/lancamento.jsx";
 import Modal from "react-native-modal";
-import { useState } from "react";
+import { useState, useContext, useEffect,useCallback } from "react";
+import { AuthContext } from "../../contexts/auth.js";
+import api from "../../constants/api.js";
+import { SaveUsuario } from "../../constants/storage.js";
+import { useFocusEffect } from "@react-navigation/native";
 
 
 function Home(props){
     const [showMenu, setShowMenu] = useState(false);
+    const {setUser} = useContext(AuthContext);
+    const [receita, setReceita] = useState(0);
+    const [despesa, setDespesa] = useState(0);
+    const [saldo, setSaldo] = useState(0);
+    const [lancamentos, setlancamentos] = useState([]);
+    const [refreshing, setRefreshing] = useState(false);
+
 
     function AbrirMenu(){
         setShowMenu(!showMenu)
     }
 
-    function ClickDesconectar(){
+  async  function ClickDesconectar(){
+         api.defaults.headers.common['Authorization'] = " "
         setShowMenu(false)
+        await SaveUsuario({})
+        setUser({})
     }
     function ClickCategorias(){
         setShowMenu(false)
@@ -33,6 +45,68 @@ function Home(props){
         setShowMenu(false)
         props.navigation.navigate("Perfil");
     }
+
+    function ClickSenha(){
+        setShowMenu(false)
+        props.navigation.navigate("Senha");
+    }
+
+    function ClickLancamentoCad(){
+        setShowMenu(false)
+
+        props.navigation.navigate("lancamento-cad", {
+            id_lancamento: 0
+        });
+    }
+
+
+   async function CarregarDados(){
+        
+
+
+        try{
+               setRefreshing(true);
+            const response = await api.get("/lancamentos/resumo");
+            setRefreshing(false);
+          
+            
+            console.log(response.data);
+            
+            if(response.data){
+              setReceita(response.data.totais.receitas);
+              setDespesa(response.data.totais.despesas);
+              setSaldo(response.data.totais.receitas - response.data.totais.despesas);
+             setlancamentos(response.data.lancamentos);
+               
+               
+                
+                
+            }
+        }
+        catch(error){
+            setRefreshing(false)
+            if(error.response?.data.error)
+                Alert.alert(error.response?.data.error)
+            else
+                Alert.alert("Ocorreu um erro, tente novamente mais tarde")
+        }
+    }
+
+
+    function onClickLancamento(id){
+         props.navigation.navigate("lancamento-cad", {
+            id_lancamento: id
+        });
+    }
+
+
+useEffect(()=>{
+    CarregarDados()
+},[]);
+
+useFocusEffect(useCallback(()=>{
+        CarregarDados()
+},[]));
 
 
 
@@ -65,7 +139,7 @@ return    (
 
                     </TouchableOpacity>
 
-                    <TouchableOpacity style={styles.itemMenu}>
+                    <TouchableOpacity onPress={ClickSenha} style={styles.itemMenu}>
                         <Text style={styles.textMenu}>Alterar Senha</Text>
 
                     </TouchableOpacity>
@@ -95,7 +169,10 @@ return    (
 
         <View style={styles.containerSaldo}>
             <Text style={styles.titulo}>SALDO ATUAL</Text>
-            <Text style={styles.saldo}>2.500,00</Text>
+            <Text style={styles.saldo}>{
+                new Intl.NumberFormat("pt-BR",
+                    {style:"currency", currency:"BRL"}).format(saldo)
+               }</Text>
         </View>
 
         <View style={styles.containerValores}>
@@ -103,8 +180,11 @@ return    (
             <View style={styles.containerReceita}>
                 <Image source={icons.receita} style={styles.iconReceita}/>
                 <View style={styles.containerValor}>
-                    <Text style={styles.textReceita}>ReceitasL</Text>
-                    <Text style={styles.valorReceita}>5.500,00</Text>
+                    <Text style={styles.textReceita}>Receitas</Text>
+                    <Text style={styles.valorReceita}>{
+                new Intl.NumberFormat("pt-BR",
+                    {style:"currency", currency:"BRL"}).format(receita)
+               }</Text>
                 </View>
             </View>
 
@@ -113,7 +193,10 @@ return    (
                 <Image source={icons.despesa} style={styles.iconReceita}/>
                 <View style={styles.containerValor}>
                     <Text style={styles.textReceita}>Despesas</Text>
-                    <Text style={styles.valorReceita}>2.500,00</Text>
+                    <Text style={styles.valorReceita}>{
+                new Intl.NumberFormat("pt-BR",
+                    {style:"currency", currency:"BRL"}).format(despesa)
+               }</Text>
                 </View>
             </View>
         </View>
@@ -121,25 +204,37 @@ return    (
 
         <View style={styles.headerList}>
             <Text style={styles.textUltimo}>Últimos lançamentos</Text>
-            <TouchableOpacity >
+            <TouchableOpacity onPress={ClickLancamentos} >
                 <Text style={styles.textTodos}>Ver todos</Text>
             </TouchableOpacity>
         </View>
 
+        
         <FlatList data={lancamentos}
-                  keyExtractor={(item)=> item.id_lancamento}
+                 style={{ flex: 1 }}
+                  keyExtractor={(item) => item.id_lancamento}
                   showsVerticalScrollIndicator ={false}
                   contentContainerStyle={styles.List}
+                  refreshControl={<RefreshControl 
+                                        refreshing={refreshing}
+                                        onRefresh={CarregarDados}
+                                        colors={[styles.refresh]}
+                                        progressBackgroundColor={styles.refreshBg}
+
+                    />}
                   renderItem={({item})=>{
                     return <Lancamento icone={item.icone}
                                         descricao={item.descricao}
+                                        tipo={item.tipo}
                                         categoria={item.categoria}
                                         valor={item.valor}
-                                        data={item.dt_lancamento} />
+                                        data={item.dt_lancamento}
+                                        id_lancamento={item.id_lancamento}
+                                        onClick={onClickLancamento} />
                   }} />
 
         <View style={styles.containerFooter}>
-            <TouchableOpacity onPress={ClickLancamentos}>
+            <TouchableOpacity onPress={ClickLancamentoCad}>
                 <Image style={styles.btnAdd} source={icons.add}  />
             </TouchableOpacity>
         </View>

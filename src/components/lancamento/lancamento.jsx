@@ -4,7 +4,11 @@ import {styles} from "./lancamento.style.js"
 
 
 function Lancamento(props){
-    return <TouchableOpacity style={styles.lancamento}>
+
+    const dt = new Date(props.data + "T00:00:00")
+
+
+    return <TouchableOpacity style={styles.lancamento} onPress={()=>{props.onClick(props.id_lancamento)}}>
         <View>
             <Image source={{uri:props.icone}} style={styles.icone}/>
         </View>
@@ -16,13 +20,16 @@ function Lancamento(props){
 
         <View style={styles.containerValor}>
             <Text style={styles.valor}>
+                {
+                    props.tipo =="D" ? "- " : "+ "
+                }
                {
                 new Intl.NumberFormat("pt-BR",
                     {style:"currency", currency:"BRL"}).format(props.valor)
                } 
                 </Text>
 
-            <Text style={styles.data}>{props.data}</Text>
+            <Text style={styles.data}>{dt.toLocaleDateString()}</Text>
         </View>
     </TouchableOpacity>
 }
